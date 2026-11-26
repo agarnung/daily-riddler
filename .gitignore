@@ -13,3 +13,6 @@ __pycache__/
 # secrets
 .env
 .env.*
+
+# Generated audit output (npm run audit:riddles)
+app/riddles-audit.csv
