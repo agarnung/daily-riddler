@@ -16,3 +16,6 @@ __pycache__/
 
 # Generated audit output (npm run audit:riddles)
 app/riddles-audit.csv
+
+# Local demo video workspace
+video-edit/

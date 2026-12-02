@@ -26,11 +26,28 @@ loop — free-text answer + closeness — and adds the Reddit-native daily layer
 - a spoiler-free result posted as a Reddit comment;
 - a moderator menu action to create the day's post.
 
-The scoring is deliberately **local and dependency-free** instead of calling a hosted
-embedding API. That removes the token, the network hop and the cold start, while
-keeping the same player-facing mechanic: normalisation, accepted synonyms,
-Levenshtein typo tolerance and token overlap. The trade-off is honest: it is a
-lexical closeness, not a transformer embedding.
+The original scores answers with sentence embeddings (`all-MiniLM-L6-v2`) and cosine
+similarity. This port keeps the same player-facing contract — free text in, a 0–100
+closeness out — but computes it with a **local lexical matcher** in
+`src/shared/riddleGame.ts`: normalisation, ES/EN articles, accepted synonyms,
+Levenshtein typo tolerance and token overlap.
+
+The matcher is a deliberate default, not a dead end. It sits behind
+`closeness(input, riddle)`, so the scoring backend can be upgraded without
+touching the daily loop, server, client or tests:
+
+- **Bundled ONNX embeddings** with `Transformers.js` and a small
+  `all-MiniLM`/`bge-small` model served from the app assets, no API key.
+- **Precomputed answer embeddings**: embed the 366 canonical answers and accepted
+  synonyms offline, ship a small lookup table and vectorise the input locally.
+- **Hosted embedding endpoint** behind a feature flag, for a richer semantic score.
+
+None of these are enabled by default because the default must maximise
+**compatibility** (works in every Reddit webview, including mobile, without a WebGPU
+assumption), **efficiency** (no model download, no cold start, tiny bundle) and
+**reliability** (deterministic, no third-party network calls, fully covered by the
+27 tests). The daily layer, 366-riddle bank, hint, streak, leaderboard and comment
+share are unchanged.
 
 ## Dataset
 
@@ -97,7 +114,7 @@ Requires Node 22+ and a Reddit account connected to Reddit developers.
 
 ```bash
 npm install
-npm run test:unit     # 22 logic + state + rate-limit tests
+npm run test:unit     # 27 logic + state + rate-limit tests
 npm run test:types    # tsc project build
 npm run lint
 npm run build         # vite client + server bundle

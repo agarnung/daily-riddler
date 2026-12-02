@@ -1,133 +1,94 @@
-# Daily Riddler — Devpost submission pack
+# Daily Riddler — Devpost submission
 
-> **Deadline: 8-dic-2026, 18:00 PST (9-dic-2026, 03:00 CET).**
-> App: [`app/`](app/). Category: **Best Ported Daily Game**.
-> Devpost: <https://redditgameofday2026.devpost.com/>
+## Project name
 
-## Title
-
-**Daily Riddler — one riddle a day, answered in your own words**
+Daily Riddler — one riddle a day, answered in your own words
 
 ## Elevator pitch
 
-A daily riddle inside Reddit. Write an answer, get a closeness score from 0 to
-100, keep your streak and post a spoiler-free result. Ported from the author's own
-`web-riddler` and rebuilt as a native daily game.
+A daily riddle inside Reddit. Answer in your own words, get a closeness score from 0 to 100, keep your streak and post a spoiler-free result. Ported from the author's own web-riddler.
 
-## The problem
+## Inspiration
 
-Riddles are a natural daily habit, but most riddle sites lose players at the link,
-the signup or the app install. Reddit already has the community and the comment
-thread; the game should live there.
+Riddles are a natural daily habit, but most riddle sites lose players at the link, the signup or the app install. Reddit already has the community and the comment thread, so the game should live there. I had already built `web-riddler`, a small Astro/Svelte game where you type an answer and a sentence-embedding model scores how close you are. Daily Riddler takes that core loop and rebuilds it as a native Reddit daily game.
 
-## The solution
+## What it does
 
-- A **custom Devvit Web post** with an inline splash and an expanded game.
-- **One deterministic riddle per date**, from a 366-entry bank (365 + leap day).
-- **Free-text answers**, scored 0–100 by a local matcher: normalisation,
-  synonyms, Levenshtein typo tolerance and token overlap.
-- **Five tries**, a hint after two, a score, a streak and a daily leaderboard.
-- **Spoiler-free result** posted as a Reddit comment.
-- A **moderator menu action** to create the day's post.
+Daily Riddler shows one deterministic riddle per date, drawn from a 366-entry bank (365 days plus leap day), so everyone in the subreddit gets the same puzzle at the same time. You answer in your own words and get a closeness score from 0 to 100 instead of a simple right/wrong. You have five tries, a hint appears after two, and your daily streak rewards coming back. When you finish, you can post a spoiler-free result as a Reddit comment and compare with the rest of the community. Moderators get a menu action to create the day's post, and the app creates the first post on install.
 
-## What is ported and what is new
+## How we built it
 
-`web-riddler` is the author's MIT Astro/Svelte game: a riddle is shown, the
-player types an answer, and a sentence-embedding cosine similarity produces a
-closeness bar. Daily Riddler keeps that core loop and adds the Reddit-native daily
-layer (date seed, attempts, hint, streak, leaderboard, comment share, menu action).
+It is a Devvit Web 0.15 app with an inline splash and an expanded game, built with React 19, Tailwind CSS 4, Vite and Hono, with Redis for per-day player state, streaks, a sorted-set leaderboard and TTLs. The rules engine is pure TypeScript shared by client and server. The closeness matcher lives in `closeness(input, riddle)` and uses normalisation, ES/EN articles, accepted synonyms, Levenshtein typo tolerance and token overlap. The riddle bank has 366 entries: 222 from my own `web-riddler` and 144 written for this project. Tests enforce the dataset size, unique questions, non-empty answers and a leap-day mapping that keeps normal dates stable across leap years. A client bundle audit fails the build if the riddle dataset or the answer selector leaks into the client.
 
-The closeness is computed **locally** instead of calling a hosted embedding API.
-That is a deliberate trade-off: no token, no network hop, no cold start, at the cost
-of lexical rather than transformer-based semantics. The player-facing mechanic is the
-same: free text in, closeness out, exact and synonymous answers score 100.
+## Challenges we ran into
 
-## Tech stack
+The original used sentence embeddings, which are expensive in a Reddit webview: model download, cold start and mobile compatibility. I replaced them with a local lexical matcher that keeps the same player-facing contract while staying deterministic and offline. Getting typo tolerance and Spanish/English synonyms right without being too generous was the hard part. I also had to make the date seed stable across leap years, keep answers out of the client bundle, and design Redis keys and TTLs so streaks and the leaderboard stay correct across days.
 
-- **Devvit Web 0.15** — custom post, inline + expanded entrypoints.
-- **React 19 + Tailwind CSS 4 + Vite** — client.
-- **Hono** — server endpoints.
-- **Redis** — per-day player state, streaks, sorted-set leaderboard, TTLs.
-- **Reddit API** — app comment for the share action.
-- **TypeScript** — pure rules engine shared by client and server.
+## Accomplishments that we're proud of
 
-## Dataset
+A complete daily loop that works inside a real Reddit post: splash, riddle, free-text answers, closeness bar, hint, score, streak, leaderboard and a spoiler-free comment. A 366-entry riddle bank with 144 new riddles. A matcher fully covered by 27 tests that can be upgraded to embeddings behind the same function. And a port that is honest about what came from the original and what was rebuilt for Reddit.
 
-- **366 riddles** in `app/src/shared/riddles/`.
-- 222 from the author's own `web-riddler`; 144 written for this project.
-- Every entry: question, canonical answer, accepted synonyms, hint, category.
-- Tests enforce 366 entries, unique questions, non-empty answers and a leap-day
-  mapping that keeps normal dates stable across leap years.
+## What we learned
 
-## Devvit / Reddit features used
+Daily games are mostly about fairness and trust: the same puzzle for everyone, a stable date seed, and a score that feels earned. Porting is not translating code; it is re-deciding which parts of the original experience matter and which parts must change for the new platform. Small deterministic systems are easier to test, reason about and ship than clever ones.
 
-- Custom post with inline splash and expanded game.
-- Redis for state, streaks and the daily leaderboard.
-- Reddit API `submitComment` for the result.
-- Moderator menu action to create a post.
-- `onAppInstall` trigger to create the first post.
-- Devvit Journeys telemetry for the session lifecycle (`appReady`, `start`,
-  `progress`, `interaction`, `end`).
-- Client bundle audit: `npm run build` fails if the riddle dataset or the answer
-  selector leaks into the client.
-- Deterministic date seed so the whole community shares the riddle.
+## What's next for Daily Riddler — one riddle a day, answered in your own words
 
-## What the judges should try
+Optional embeddings behind a feature flag, using bundled ONNX models or precomputed answer vectors, to make the closeness score richer without changing the loop. More languages, weekly and monthly leaderboards, difficulty tiers, and community-submitted riddles with moderation. The long-term goal is a small, fair daily ritual that fits inside Reddit and gives everyone the same puzzle at the same time.
 
-1. Open the demo post and tap **Read today's riddle**.
-2. Type a wrong answer, then a close one; watch the closeness bar.
-3. Use the hint after two tries and solve the riddle.
-4. Check the streak, the leaderboard and the comment share.
-5. Open the next day's riddle.
+## Built with
 
-## Video script (<1 min — hard limit)
+Devvit, Devvit Web, Reddit, React, React 19, TypeScript, Tailwind CSS, Vite, Hono, Redis, Node.js, JavaScript, HTML, CSS, Game, Puzzle, Daily game, Word game, Riddles, ESLint, Prettier, npm
 
-| Time | What to show |
-|---|---|
-| 0:00–0:08 | Problem: riddle sites lose players at links and signups. |
-| 0:08–0:18 | Inline post in the feed; tap **Read today's riddle**. |
-| 0:18–0:32 | Type a wrong answer, then a close one; show the closeness bar. |
-| 0:32–0:42 | Use the hint and solve it; show score and streak. |
-| 0:42–0:50 | Post the spoiler-free result; show the leaderboard. |
-| 0:50–0:57 | Daily seed, local matcher, Redis state and server-side answer. |
-| 0:57–1:00 | Moderator menu creates the next post; closing shot. |
+## Try it out
 
-## Submission rules we must respect
+- App page: `https://developers.reddit.com/apps/daily-riddler`
+- Demo subreddit: `https://www.reddit.com/r/DailyRiddlerDaily/`
+- Test post: `https://www.reddit.com/r/DailyRiddlerDaily/comments/1y9b6uo/daily_riddler_todays_riddle/`
+- Source (optional, public): `https://github.com/agarnung/daily-riddler`
+- Original game: `https://github.com/agarnung/web-riddler`
 
-- **Multiple submissions are allowed**, but each one must be **unique and
-  substantially different**; a project can only win **one prize**.
-- Demo subreddit must be **public with fewer than 200 members**, or install
-  `dr-admin-approve`.
-- Submission needs the **app listing link**
-  (`developers.reddit.com/apps/daily-riddler`), a **detailed README.md in the app
-  root**, and the **test subreddit + demo post** links.
-- The video is optional, but if included it must be **under 1 minute**.
-- Every material must be the entrant's original work or properly licensed.
-  **Verify the 222 imported riddles before publishing.**
+## Project media
 
-## Built during the hackathon
+### Image gallery
 
-The daily layer, matcher, server, client, 144 new riddles and tests were written
-during the hackathon window. The ported core is the author's prior MIT project
-`web-riddler`; the changes are the daily seed, the 366-entry bank, the local
-matcher, the attempt/hint/score loop, the streak, the leaderboard, the Reddit
-comment share and the Devvit Web app.
+JPG, PNG or GIF, 5 MB max, 3:2 ratio, up to 15 images.
 
-## Links to fill before submitting
+- `app/assets/promo/featuring-1500x1000.png` (1500×1000, 3:2)
+- `app/assets/promo/fallback-1500x1000.png` (1500×1000, 3:2)
+- `video-edit/shots/title-3x2.png` (1620×1080, 3:2)
+- `video-edit/shots/closing-3x2.png` (1620×1080, 3:2)
 
-- Devvit app: `https://developers.reddit.com/apps/daily-riddler`
-- Demo subreddit: `https://www.reddit.com/r/<subreddit>/`
-- Demo post: `https://www.reddit.com/r/<subreddit>/comments/<post-id>`
-- Public video: `https://youtu.be/<id>`
-- Optional public repo: `https://github.com/agarnung/daily-riddler`
+### Video demo link
 
-## Pre-submit checklist
+`https://youtu.be/7ow8IRpEsKA`
 
-- [ ] `npm run test:unit` (15/15) and `npm run test:types` pass.
-- [ ] `npm run build` produces `dist/client` and `dist/server`.
-- [ ] `npm run login` and `npm run deploy` succeed.
-- [ ] App installed on a public demo subreddit with <200 members.
-- [ ] Inline splash and expanded game render.
-- [ ] Wrong, close and correct answers; hint; streak; leaderboard; comment.
-- [ ] Video uploaded as public/unlisted on YouTube, **under 1 minute**.
-- [ ] Devpost form completed before **8-dic-2026 18:00 PST**.
+## Additional info
+
+### Sponsor / Special Prizes
+
+Dejar en blanco (las únicas opciones son Devvit Helper Award y Feedback Awards; ninguna aplica).
+
+### Reddit username
+
+`aga0600`
+
+### developers.reddit.com app page
+
+`https://developers.reddit.com/apps/daily-riddler`
+
+### Link to test post
+
+`https://www.reddit.com/r/DailyRiddlerDaily/comments/1y9b6uo/daily_riddler_todays_riddle/`
+
+### Nominate a most helpful user
+
+N/A
+
+### Is this submission a ported game?
+
+Yes
+
+### If this app is a port, link your original game
+
+`https://github.com/agarnung/web-riddler`

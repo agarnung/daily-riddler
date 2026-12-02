@@ -2,7 +2,7 @@
 
 - **Cierre:** 8-dic-2026, 18:00 PST (9-dic-2026, 03:00 CET)
 - **Proyecto:** `app/` (Devvit Web + React + Hono + Redis)
-- **Estado:** 85 % — juego completo, 366 acertijos, 27 tests, tipos y build OK. Faltan cuenta, deploy, demo, vídeo y Devpost.
+- **Estado:** 93 % — juego completo, 366 acertijos, 27 tests, tipos y build OK. Demo real y vídeo subidos (0:50.5); faltan deploy/instalación, prueba real y Devpost.
 
 ## Hecho
 
@@ -23,16 +23,35 @@
 
 ## Bloqueantes (solo tú) — en este orden
 
+### 0. Developer account y comandos (10 min)
+- [ ] Abre <https://developers.reddit.com/create-account?cli=true> y crea la developer account con tu usuario de Reddit.
+- [ ] Vuelve a la terminal y elige **“I have finished setting up my developer account; check again”**.
+- [ ] Verifica el CLI con `npx devvit whoami`.
+
+```bash
+cd /opt/proyectos_personales/concursos/programacion/[ENVIADO] 18-daily-riddler/app
+npm run test:unit
+npm run test:types
+npm run lint
+npm run build
+npm run login
+npm run deploy
+npx devvit install <subreddit> daily-riddler
+npm run dev   # opcional: playtest con recarga
+```
+
+- [ ] Si `daily-riddler` ya existe, cambia `name` en `devvit.json` y repite `npm run deploy`.
+
+
 ### 1. Cuenta y app (15 min)
-- [ ] Entra en <https://developers.reddit.com> con tu cuenta.
-- [ ] Ejecuta `npm run login`.
-- [ ] Crea/registra la app `daily-riddler`.
-- [ ] Ejecuta `npm run deploy`.
-- [ ] Instala: `npx devvit install <subreddit> daily-riddler`.
+- [x] Developer account creada.
+- [x] `npm run login` completado.
+- [ ] `npm run deploy`: abre el enlace de Reddit, crea la app `daily-riddler` y vuelve a ejecutar `npm run deploy`.
+- [ ] Instálala en `r/RuneVaultDaily`: `npx devvit install RuneVaultDaily daily-riddler`.
 
 ### 2. Subreddit de demo (10 min)
-- [ ] Crea un subreddit público nuevo para la demo.
-- [ ] Comprueba que tiene **<200 miembros**.
+- [x] Subreddit creado: <https://www.reddit.com/r/RuneVaultDaily/>.
+- [ ] Comprueba que es público y tiene **<200 miembros**.
 - [ ] Si no puedes, instala `dr-admin-approve` y documenta el motivo.
 
 ### 3. Prueba real (20 min)
@@ -42,15 +61,20 @@
 - [ ] Prueba una respuesta con tilde (`sed` vs `La sed`) y una sin relación.
 
 ### 4. Vídeo <1 min (30 min)
-- [ ] Sigue el guion de `SUBMISSION.md`.
-- [ ] Graba en horizontal, 720p o 1080p.
-- [ ] Muestra un acierto, la barra de cercanía, la pista y el leaderboard.
-- [ ] Súbelo a YouTube como “no listado” y guarda el enlace.
+- [x] Sigue el guion de `SUBMISSION.md`.
+- [x] Graba en horizontal, 1080p.
+- [x] Muestra un acierto, la barra de cercanía, la pista y el leaderboard.
+- [x] Demo real montada: `video-edit/daily-riddler-demo.mp4` (0:50.5, 1920×1080, UI real con backend local simulado) y versión 3:2 para la app listing en `app/assets/promo/featuring.mp4`.
+- [x] Subido a YouTube: https://youtu.be/7ow8IRpEsKA
 
-### 5. Devpost (20 min)
+### 5. Devpost y app listing (20 min)
 - [ ] Rellena título, descripción, repo, URL de la app y vídeo.
-- [ ] Adjunta capturas del juego y del leaderboard.
+- [ ] Adjunta capturas del juego, la cercanía, la pista y el leaderboard.
+- [ ] En la app listing, pon **Display name**: `Daily Riddler`; **Description**: `One riddle a day inside Reddit, answered in your own words.`; **App category**: Games/Puzzle; **NSFW**: No.
+- [ ] Sube **Promotional icon**: `app/assets/promo/icon-512.png`; **Tile image**: `app/assets/promo/tile-560x256.png`; **Featuring asset**: vídeo MP4 `app/assets/promo/featuring.mp4` (3:2, 1500×1000, 0:11.0); **Fallback asset**: `app/assets/promo/fallback-1500x1000.png`.
+- [ ] **Featuring description** (máx. 35): `One riddle a day`; **Tile tagline** (máx. 20): `Daily riddle`.
 - [ ] Revisa elegibilidad y reglas.
+- [ ] Additional info: username `aga0600`; app page `https://developers.reddit.com/apps/daily-riddler`; test post pendiente; ported game: **Yes**; original `https://github.com/agarnung/web-riddler`.
 - [ ] Envía antes del **8-dic-2026 18:00 PST**.
 
 ## Pendiente de licencia

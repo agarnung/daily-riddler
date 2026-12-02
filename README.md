@@ -29,9 +29,28 @@ de Reddit. Es **sustancialmente distinto** del otro envío, **Rune Vault**
 - **Pendiente:** verificar la procedencia/licencia de los 222 importados antes de
   publicar; sustituir cualquiera que no esté claramente licenciado.
 
+## Motor de cercanía
+
+El `web-riddler` original usa **sentence embeddings** (`all-MiniLM-L6-v2`) y similitud
+coseno. Este port mantiene el contrato visible (texto libre → cercanía 0–100) con un
+**matcher léxico local** en `app/src/shared/riddleGame.ts`: normalización, artículos
+ES/EN, sinónimos, Levenshtein y solapamiento de tokens.
+
+El matcher está detrás de `closeness(input, riddle)`, así que se puede cambiar sin
+tocar el bucle diario, el servidor, el cliente ni los tests. Opciones de extensión:
+
+- embeddings ONNX empaquetados con `Transformers.js` y un modelo pequeño;
+- embeddings de las 366 respuestas precalculados y una tabla local;
+- endpoint de embeddings opcional detrás de un flag.
+
+No se activan por defecto para maximizar **compatibilidad** (cualquier webview de
+Reddit, también móvil, sin exigir WebGPU), **eficiencia** (sin descargas de modelo,
+sin cold starts, bundle pequeño) y **fiabilidad** (determinista, sin llamadas a terceros,
+cubierto por los 27 tests).
+
 ## Estado verificado
 
-- `npm run test:unit`: **15/15**.
+- `npm run test:unit`: **27/27**.
 - `npx tsc --build`: limpio.
 - `npm run build`: OK (`dist/client` + `dist/server`).
 
@@ -46,5 +65,5 @@ de Reddit. Es **sustancialmente distinto** del otro envío, **Rune Vault**
 
 1. Verificar la licencia del banco de acertijos importado.
 2. `npm run login`, `npm run deploy` e instalar en un subreddit público <200.
-3. Probar el post real y grabar el vídeo <1 min.
+3. Probar el post real y revisar el vídeo <1 min (`video-edit/daily-riddler-demo.mp4`).
 4. Enviar en Devpost antes del **8-dic-2026, 18:00 PST**.

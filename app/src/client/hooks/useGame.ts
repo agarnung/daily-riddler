@@ -143,7 +143,7 @@ export const useGame = () => {
             })
             .catch(() => undefined);
         }
-        return false;
+        return true;
       } catch {
         showToast('Network error. Try again.');
         return false;
